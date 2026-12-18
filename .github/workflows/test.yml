@@ -17,8 +17,18 @@ jobs:
       HOMEBREW_NO_ANALYTICS: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
     steps:
-      - uses: Homebrew/actions/setup-homebrew@master
+      - name: Locate or install Homebrew on Linux
         if: runner.os == 'Linux'
+        env:
+          NONINTERACTIVE: "1"
+        run: |
+          if ! command -v brew >/dev/null; then
+            if [ ! -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+              curl -fsSL https://raw.githubusercontent.com/Homebrew/install/6e00322e1cb8d4a9f048a35857771ab8a3f4eb00/install.sh -o "$RUNNER_TEMP/install-brew.sh"
+              bash "$RUNNER_TEMP/install-brew.sh"
+            fi
+            echo /home/linuxbrew/.linuxbrew/bin >> "$GITHUB_PATH"
+          fi
       - name: Install using the public command
         run: brew install david1011pro/tap/hellbeast
       - run: hellbeast --version
