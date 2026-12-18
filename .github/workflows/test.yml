@@ -1,0 +1,31 @@
+name: Install HellBeast
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    env:
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@master
+        if: runner.os == 'Linux'
+      - name: Install using the public command
+        run: brew install david1011pro/tap/hellbeast
+      - run: hellbeast --version
+      - run: brew test david1011pro/tap/hellbeast
+      - name: Verify reversible hooks in a temporary profile
+        run: |
+          export CODEX_HOME="$RUNNER_TEMP/hellbeast-codex"
+          hellbeast install codex
+          hellbeast doctor codex | grep '"configured":true'
+          hellbeast uninstall codex | grep '"configured":false'
